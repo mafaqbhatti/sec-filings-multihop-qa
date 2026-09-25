@@ -1,4 +1,4 @@
-# hopcite brand assets
+# sec-filings-multihop-qa brand assets
 
 The mark is a **two-hop path**: three entity nodes joined by hop arcs, climbing to an answer
 node with a citation ring. It reads as *follow the graph, then cite where you landed*.
@@ -49,5 +49,5 @@ references, and renders the PNGs with resvg.
 
 - The wordmark uses outlines of **Space Grotesk** (SIL Open Font License 1.1, © The Space Grotesk
   Project Authors), which permits use in artwork such as logos. The font is not redistributed here.
-- The code in this repository is MIT. The hopcite name and logo identify this project; use them to
-  refer to hopcite, not to suggest endorsement of another product.
+- The code in this repository is MIT. The sec-filings-multihop-qa name and logo identify this project; use them to
+  refer to sec-filings-multihop-qa, not to suggest endorsement of another product.

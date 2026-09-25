@@ -1,5 +1,5 @@
-{"version": 2, "width": 100, "height": 30, "timestamp": 1792349532, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}, "title": "hopcite: real session"}
-[0.0, "o", "\u001b[1;33m# hopcite: graph + vector RAG over 18 SEC filings. API on 127.0.0.1:8101, local llama3.1:8b.\u001b[0m\r\n"]
+{"version": 2, "width": 100, "height": 30, "timestamp": 1792349532, "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"}, "title": "sec-filings-multihop-qa: real session"}
+[0.0, "o", "\u001b[1;33m# sec-filings-multihop-qa: graph + vector RAG over 18 SEC filings. API on 127.0.0.1:8101, local llama3.1:8b.\u001b[0m\r\n"]
 [1.2, "o", "\u001b[1;33m# router LLM off (GROQ_API_KEY empty): deterministic entity linking, both retrieval paths\u001b[0m\r\n"]
 [2.4, "o", "\u001b[1;32m$\u001b[0m "]
 [2.425, "o", "c"]

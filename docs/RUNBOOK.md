@@ -1,4 +1,4 @@
-# Runbook: hopcite on Google Cloud
+# Runbook: sec-filings-multihop-qa on Google Cloud
 
 Status: **deploy-ready; not applied (no cloud account connected).** Every command below is written
 for this repository's Terraform and workflows but has not been run against a real project. Treat the
@@ -40,17 +40,17 @@ gcloud storage buckets update "gs://${PROJECT_ID}-tfstate" --versioning
 
 # Keyless GitHub Actions auth: Workload Identity Federation, limited to this repo's main branch
 gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-gcloud iam workload-identity-pools providers create-oidc hopcite \
+gcloud iam workload-identity-pools providers create-oidc sec-filings-multihop-qa \
   --location=global --workload-identity-pool=github \
   --issuer-uri="https://token.actions.githubusercontent.com" \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-  --attribute-condition="assertion.repository=='niravpatidar37/hopcite' && assertion.ref=='refs/heads/main'"
+  --attribute-condition="assertion.repository=='mafaqbhatti/sec-filings-multihop-qa' && assertion.ref=='refs/heads/main'"
 
-gcloud iam service-accounts create kgrag-deployer --display-name="hopcite GitHub deployer"
+gcloud iam service-accounts create kgrag-deployer --display-name="sec-filings-multihop-qa GitHub deployer"
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 gcloud iam service-accounts add-iam-policy-binding "kgrag-deployer@${PROJECT_ID}.iam.gserviceaccount.com" \
   --role=roles/iam.workloadIdentityUser \
-  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/niravpatidar37/hopcite"
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/attribute.repository/mafaqbhatti/sec-filings-multihop-qa"
 ```
 
 Repository variables (not secrets; nothing secret is stored in GitHub) and the approval gate:
@@ -58,10 +58,10 @@ Repository variables (not secrets; nothing secret is stored in GitHub) and the a
 ```bash
 gh variable set GCP_PROJECT_ID   --body "$PROJECT_ID"
 gh variable set GCP_REGION       --body "$REGION"
-gh variable set GCP_WIF_PROVIDER --body "projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/providers/hopcite"
+gh variable set GCP_WIF_PROVIDER --body "projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github/providers/sec-filings-multihop-qa"
 gh variable set GCP_DEPLOY_SA    --body "kgrag-deployer@${PROJECT_ID}.iam.gserviceaccount.com"
 # Create the `production` environment with yourself as required reviewer (manual approval for prod):
-gh api -X PUT repos/niravpatidar37/hopcite/environments/production \
+gh api -X PUT repos/mafaqbhatti/sec-filings-multihop-qa/environments/production \
   -F "reviewers[][type]=User" -F "reviewers[][id]=$(gh api user -q .id)"
 ```
 
@@ -80,7 +80,7 @@ cd infra/terraform/envs/$ENV
 terraform init -backend-config="bucket=${PROJECT_ID}-tfstate" -backend-config="prefix=kgrag/${ENV}"
 export TF_VAR_project_id=$PROJECT_ID TF_VAR_region=$REGION \
        TF_VAR_deployer_service_account="kgrag-deployer@${PROJECT_ID}.iam.gserviceaccount.com" \
-       TF_VAR_sec_user_agent="hopcite you@yourdomain.com"
+       TF_VAR_sec_user_agent="sec-filings-multihop-qa you@yourdomain.com"
 terraform plan -out=phase1.tfplan && terraform apply phase1.tfplan
 ```
 
@@ -103,7 +103,7 @@ Hand the API key to clients through your own channel; read it back with
 **2c. First image** (CD takes over afterwards):
 
 ```bash
-REG=${REGION}-docker.pkg.dev/${PROJECT_ID}/kgrag/hopcite
+REG=${REGION}-docker.pkg.dev/${PROJECT_ID}/kgrag/sec-filings-multihop-qa
 gcloud auth configure-docker "${REGION}-docker.pkg.dev"
 docker build -t "${REG}:bootstrap-$(git rev-parse --short HEAD)" . && docker push "${REG}:bootstrap-$(git rev-parse --short HEAD)"
 IMAGE=$(docker inspect --format '{{index .RepoDigests 0}}' "${REG}:bootstrap-$(git rev-parse --short HEAD)")
@@ -157,10 +157,10 @@ gcloud run jobs execute "kgrag-${ENV}-migrate" --region "$REGION" --wait \
 
 Merging to `main` runs `.github/workflows/deploy.yml`:
 
-1. Build the image once, push `…/hopcite:<sha>-<attempt>`, resolve the **digest**.
+1. Build the image once, push `…/sec-filings-multihop-qa:<sha>-<attempt>`, resolve the **digest**.
 2. The image is signed with keyless cosign (GitHub OIDC identity, Rekor transparency log); staging
    and prod **verify the signature** (`cosign verify --certificate-identity
-   https://github.com/niravpatidar37/hopcite/.github/workflows/deploy.yml@refs/heads/main`) before
+   https://github.com/mafaqbhatti/sec-filings-multihop-qa/.github/workflows/deploy.yml@refs/heads/main`) before
    they deploy it.
 3. Staging: point both jobs at the digest, execute `migrate`, deploy the service, run the smoke test
    (`scripts/smoke.py`, see below). Failure rolls staging back to its previous revision.

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/brand/logo-dark.svg">
-    <img alt="hopcite" src="assets/brand/logo.svg" width="340">
+    <img alt="sec-filings-multihop-qa" src="assets/brand/logo.svg" width="340">
   </picture>
 </p>
 
@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <img alt="Terminal recording: the hopcite API reports ready; a 2-hop question (which company is both Broadcom's foundry and one of its assembly and test contract manufacturers) is routed hybrid, shows the graph facts that name the answer, answers TSMC and lists the claim with the chunk id it cites; the same question with vector-only retrieval refuses; a 3-hop question answers Intel with citations from both the NVIDIA and the Intel filing; then the committed 64-question benchmark table, where multi-hop accuracy is 38% for vector-only and 63% for hybrid." src="assets/demo/demo.gif" width="760">
+  <img alt="Terminal recording: the sec-filings-multihop-qa API reports ready; a 2-hop question (which company is both Broadcom's foundry and one of its assembly and test contract manufacturers) is routed hybrid, shows the graph facts that name the answer, answers TSMC and lists the claim with the chunk id it cites; the same question with vector-only retrieval refuses; a 3-hop question answers Intel with citations from both the NVIDIA and the Intel filing; then the committed 64-question benchmark table, where multi-hop accuracy is 38% for vector-only and 63% for hybrid." src="assets/demo/demo.gif" width="760">
   <br><sub>A real session against the local stack: live retrieval, llama3.1:8b answers served from the on-disk LLM cache. <a href="assets/demo/README.md">How it was recorded</a>.</sub>
 </p>
 
 <p align="center">
-  <a href="https://github.com/niravpatidar37/hopcite/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/niravpatidar37/hopcite/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/mafaqbhatti/sec-filings-multihop-qa/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/mafaqbhatti/sec-filings-multihop-qa/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-blue">
 </p>
@@ -100,7 +100,7 @@ Parity on single hop, then a gap that widens with hop count. The graph costs mor
   model's speed on a 6 GB RTX 3060 laptop GPU, not a property of the retrieval.
 - **Scoring is automatic** (set-F1 >= 0.6 with alias matching, exact match for numbers, refusal for
   out-of-scope). In 16 of 128 rows the answer text was used because the model returned no entity
-  list (`score.used_text_fallback`). No LLM judge was used here; [kappajudge](https://github.com/niravpatidar37/kappajudge)
+  list (`score.used_text_fallback`). No LLM judge was used here; [kappajudge](https://github.com/mafaqbhatti/kappajudge)
   judges these same rows.
 - **A validated citation is a retrieved chunk, not a proof.** The check guarantees the cited chunk was
   retrieved for the question; it does not check that the chunk entails the claim. In q041, for
@@ -412,7 +412,7 @@ flowchart LR
 | Answer model | Cloud uses Groq `gpt-oss-20b` (Cloud Run has no Ollama). | **The published accuracy and latency numbers came from local `llama3.1:8b` and do not transfer**; re-run the benchmark with the cloud model before quoting cloud numbers. |
 
 One-time bootstrap (full commands in the runbook, section 1): create a GCS state bucket, a Workload
-Identity pool + OIDC provider restricted to `niravpatidar37/hopcite` on `main`, and a `kgrag-deployer`
+Identity pool + OIDC provider restricted to `mafaqbhatti/sec-filings-multihop-qa` on `main`, and a `kgrag-deployer`
 service account; set repository variables `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`,
 `GCP_DEPLOY_SA` (variables, not secrets) and a `production` environment with a required reviewer; then
 `terraform apply` staging and prod.

@@ -187,7 +187,7 @@ def create_app(services: Any | None = None, limiter: Limiter | None = None) -> F
 
     expose_docs = boot.env not in DEPLOYED_ENVS
     app = FastAPI(
-        title="hopcite",
+        title="sec-filings-multihop-qa",
         version="0.2.0",
         lifespan=lifespan,
         docs_url="/docs" if expose_docs else None,

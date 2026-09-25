@@ -90,7 +90,7 @@ def export(out: Path, doc_ids: list[str]) -> dict[str, int]:
         c["entity_ids"] = [e for e in c["entity_ids"] if e in known]
     data = {
         "format_version": FORMAT_VERSION,
-        "source": "subset of the local hopcite index (SEC 10-K / 20-F Business sections)",
+        "source": "subset of the local sec-filings-multihop-qa index (SEC 10-K / 20-F Business sections)",
         "documents": docs,
         "chunks": chunks,
         "entities": entities,

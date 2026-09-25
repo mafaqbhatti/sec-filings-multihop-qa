@@ -10,7 +10,7 @@ locals {
   run_filter       = "resource.type=\"cloud_run_revision\" AND resource.label.\"service_name\"=\"${local.service_name}\""
   sql_filter       = "resource.type=\"cloudsql_database\" AND resource.label.\"database_id\"=\"${var.project_id}:${google_sql_database_instance.pg.name}\""
   channels         = google_monitoring_notification_channel.email[*].id
-  runbook          = "https://github.com/niravpatidar37/hopcite/blob/main/docs/RUNBOOK.md"
+  runbook          = "https://github.com/mafaqbhatti/sec-filings-multihop-qa/blob/main/docs/RUNBOOK.md"
   monitoring_count = var.deploy_services ? 1 : 0
 
   # App log lines (JSON on stdout -> jsonPayload) that should page. Message strings are pinned by
@@ -47,7 +47,7 @@ resource "google_monitoring_notification_channel" "email" {
   count = var.alert_email == "" ? 0 : 1
 
   project      = var.project_id
-  display_name = "hopcite ${var.env} on-call"
+  display_name = "sec-filings-multihop-qa ${var.env} on-call"
   type         = "email"
   labels = {
     email_address = var.alert_email
@@ -274,7 +274,7 @@ resource "google_monitoring_custom_service" "api" {
 
   project      = var.project_id
   service_id   = local.service_name
-  display_name = "hopcite API (${var.env})"
+  display_name = "sec-filings-multihop-qa API (${var.env})"
   user_labels  = local.labels
 }
 

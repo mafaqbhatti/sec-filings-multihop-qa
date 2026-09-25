@@ -75,24 +75,24 @@ jobs:
         with:
           persist-credentials: false
       - name: Build image
-        run: docker build -t hopcite:ci .
+        run: docker build -t sec-filings-multihop-qa:ci .
       - name: Trivy image scan (fail on fixable HIGH/CRITICAL)
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
             aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
-            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress hopcite:ci
+            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress sec-filings-multihop-qa:ci
       - name: CycloneDX SBOM of the image (trivy, pinned by digest)
         run: |
           mkdir -p sbom
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/out" \
             aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
-            image --format cyclonedx --output /out/hopcite-image.cdx.json --no-progress hopcite:ci
-          python3 -c "import json; d = json.load(open('sbom/hopcite-image.cdx.json')); print(d['bomFormat'], d['specVersion'], len(d.get('components', [])), 'components')"
+            image --format cyclonedx --output /out/sec-filings-multihop-qa-image.cdx.json --no-progress sec-filings-multihop-qa:ci
+          python3 -c "import json; d = json.load(open('sbom/sec-filings-multihop-qa-image.cdx.json')); print(d['bomFormat'], d['specVersion'], len(d.get('components', [])), 'components')"
       - name: Upload SBOM
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom-cyclonedx
-          path: sbom/hopcite-image.cdx.json
+          path: sbom/sec-filings-multihop-qa-image.cdx.json
           if-no-files-found: error
           retention-days: 30
 

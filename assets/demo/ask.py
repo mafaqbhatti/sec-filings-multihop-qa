@@ -1,4 +1,4 @@
-"""Ask the running hopcite API one question and print the response for a terminal demo.
+"""Ask the running sec-filings-multihop-qa API one question and print the response for a terminal demo.
 
     python assets/demo/ask.py "Which company is ...?" [--mode hybrid|vector] [--url http://127.0.0.1:8101]
 

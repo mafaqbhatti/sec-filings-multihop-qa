@@ -9,7 +9,7 @@
 services:
   seed:
     profiles: ["smoke"]
-    image: hopcite:local
+    image: sec-filings-multihop-qa:local
     command: ["python", "-m", "kgrag.seed", "load", "/fixtures/seed.json"]
     env_file:
       - .env
