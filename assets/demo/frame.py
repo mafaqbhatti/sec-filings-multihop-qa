@@ -2,7 +2,7 @@
 
     python assets/demo/frame.py raw.gif demo.gif [title]
 
-Adapted from mcpsum's assets/demo/frame.py; the background is hopcite's Ink (#0A1220).
+Adapted from mcpsum's assets/demo/frame.py; the background is sec-filings-multihop-qa's Ink (#0A1220).
 """
 
 from __future__ import annotations

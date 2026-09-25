@@ -62,7 +62,7 @@ services:
   migrate:
     profiles: ["api"]
     build: .
-    image: hopcite:local
+    image: sec-filings-multihop-qa:local
     command: ["python", "-m", "kgrag.migrate", "up"]
     env_file:
       - .env
@@ -86,7 +86,7 @@ services:
   api:
     profiles: ["api"]
     build: .
-    image: hopcite:local
+    image: sec-filings-multihop-qa:local
     container_name: p1-kgrag-api
     env_file:
       - .env
@@ -115,7 +115,7 @@ services:
   # probes stay green). Shares the database, so it also exercises the shared limiter.
   api-killswitch:
     profiles: ["smoke"]
-    image: hopcite:local
+    image: sec-filings-multihop-qa:local
     container_name: p1-kgrag-api-killswitch
     env_file:
       - .env

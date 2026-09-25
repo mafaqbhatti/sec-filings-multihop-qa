@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["fonttools==4.66.1"]
 # ///
-"""Build every hopcite brand asset from source, reproducibly.
+"""Build every sec-filings-multihop-qa brand asset from source, reproducibly.
 
     uv run assets/brand/tools/build_brand.py
 
@@ -170,7 +170,7 @@ def lockup(fonts: dict[str, TTFont], fg: str, accent: str) -> str:
     d_cite, w_cite = text_path(fonts["Bold"], "cite", size, 64 + gap + w_hop + track, baseline, tracking=track)
     width = 64 + gap + w_hop + track + w_cite + 3
     body = mark(fg, accent) + f'<path fill="{fg}" d="{d_hop}"/><path fill="{accent}" d="{d_cite}"/>'
-    return svg(width, 64, body, "hopcite")
+    return svg(width, 64, body, "sec-filings-multihop-qa")
 
 
 def social(fonts: dict[str, TTFont]) -> str:
@@ -190,9 +190,9 @@ def social(fonts: dict[str, TTFont]) -> str:
     parts.append(f'<path fill="{MUTED_ON_DARK}" d="{d}"/>')
     d, _ = text_path(bold, "Multi-hop accuracy 38% \u2192 63% vs vector-only RAG", 30, left, 506)
     parts.append(f'<path fill="{TEAL_ON_DARK}" d="{d}"/>')
-    d, _ = text_path(med, "github.com/niravpatidar37/hopcite", 24, left, 568)
+    d, _ = text_path(med, "github.com/mafaqbhatti/sec-filings-multihop-qa", 24, left, 568)
     parts.append(f'<path fill="{MUTED_ON_DARK}" d="{d}"/>')
-    return svg(W, H, "".join(parts), "hopcite: multi-hop RAG over SEC filings with validated citations")
+    return svg(W, H, "".join(parts), "sec-filings-multihop-qa: multi-hop RAG over SEC filings with validated citations")
 
 
 # ----------------------------------------------------------------- safety gate
@@ -232,11 +232,11 @@ def main() -> None:
 
     fonts = load_fonts()
     files = {
-        "icon.svg": svg(64, 64, mark(INK, TEAL_ON_LIGHT), "hopcite"),
-        "icon-dark.svg": svg(64, 64, mark(SNOW, TEAL_ON_DARK), "hopcite"),
-        "favicon.svg": svg(32, 32, tile(32, 7, 3), "hopcite"),
-        "favicon-16.svg": svg(16, 16, favicon16(), "hopcite"),
-        "avatar.svg": svg(512, 512, tile(512, 0, 72), "hopcite"),
+        "icon.svg": svg(64, 64, mark(INK, TEAL_ON_LIGHT), "sec-filings-multihop-qa"),
+        "icon-dark.svg": svg(64, 64, mark(SNOW, TEAL_ON_DARK), "sec-filings-multihop-qa"),
+        "favicon.svg": svg(32, 32, tile(32, 7, 3), "sec-filings-multihop-qa"),
+        "favicon-16.svg": svg(16, 16, favicon16(), "sec-filings-multihop-qa"),
+        "avatar.svg": svg(512, 512, tile(512, 0, 72), "sec-filings-multihop-qa"),
         "logo.svg": lockup(fonts, INK, TEAL_ON_LIGHT),
         "logo-dark.svg": lockup(fonts, SNOW, TEAL_ON_DARK),
         "social-preview.svg": social(fonts),

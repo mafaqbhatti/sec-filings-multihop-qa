@@ -3,7 +3,7 @@ provider "google" {
   region  = var.region
 
   default_labels = {
-    app = "hopcite"
+    app = "sec-filings-multihop-qa"
     env = "prod"
   }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end smoke test for a running hopcite API. Stdlib only (runs on any CI runner or laptop).
+"""End-to-end smoke test for a running sec-filings-multihop-qa API. Stdlib only (runs on any CI runner or laptop).
 
     python scripts/smoke.py --base-url http://127.0.0.1:8101 --json-out results/smoke.json
     SMOKE_API_KEY=... SMOKE_ID_TOKEN=... python scripts/smoke.py --base-url https://kgrag-staging-api-xxxx.a.run.app

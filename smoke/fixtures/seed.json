@@ -1,6 +1,6 @@
 {
  "format_version": 1,
- "source": "subset of the local hopcite index (SEC 10-K / 20-F Business sections)",
+ "source": "subset of the local sec-filings-multihop-qa index (SEC 10-K / 20-F Business sections)",
  "documents": [
   {
    "id": "NVDA-10-K-2026",
