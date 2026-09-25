@@ -48,5 +48,5 @@ GROQ_API_KEY= uv run kgrag-api            # in another terminal; router LLM off
 python assets/demo/record.py assets/demo/demo.cast      # run it twice: the first run fills the LLM cache
 agg --theme 0a1220,eef2f6,0a1220,f47067,3fb950,f5c451,58a6ff,bc8cff,2dd4bf,c9d1d9,64748b,ff7b72,56d364,f5c451,79c0ff,d2a8ff,5eead4,eef2f6 \
     --font-family Consolas --font-size 18 --idle-time-limit 3 --last-frame-duration 5 assets/demo/demo.cast raw.gif
-uv run --no-project --with pillow python assets/demo/frame.py raw.gif assets/demo/demo.gif "hopcite  —  real session"
+uv run --no-project --with pillow python assets/demo/frame.py raw.gif assets/demo/demo.gif "sec-filings-multihop-qa  —  real session"
 ```

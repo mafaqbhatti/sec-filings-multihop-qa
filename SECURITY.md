@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities **privately** through GitHub:
-[Security → Report a vulnerability](https://github.com/niravpatidar37/hopcite/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/mafaqbhatti/sec-filings-multihop-qa/security/advisories/new).
 Do not open a public issue for a security problem.
 
 Especially valuable reports:

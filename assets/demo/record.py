@@ -1,4 +1,4 @@
-"""Record the hopcite demo as an asciicast v2 file, without asciinema or a pty.
+"""Record the sec-filings-multihop-qa demo as an asciicast v2 file, without asciinema or a pty.
 
     python assets/demo/record.py assets/demo/demo.cast
 
@@ -29,7 +29,7 @@ Q3 = (
     " and also list AMD as a competitor?"
 )
 STEPS: list[tuple[str, ...]] = [
-    ("note", "hopcite: graph + vector RAG over 18 SEC filings. API on 127.0.0.1:8101, local llama3.1:8b."),
+    ("note", "sec-filings-multihop-qa: graph + vector RAG over 18 SEC filings. API on 127.0.0.1:8101, local llama3.1:8b."),
     ("note", "router LLM off (GROQ_API_KEY empty): deterministic entity linking, both retrieval paths"),
     ("run", "curl -s 127.0.0.1:8101/readyz", "curl", "-s", "http://127.0.0.1:8101/readyz", "\n"),
     ("note", "a 2-hop question: foundry AND assembly/test partner of Broadcom"),
@@ -91,7 +91,7 @@ class Cast:
             "height": ROWS,
             "timestamp": int(time.time()),
             "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"},
-            "title": "hopcite: real session",
+            "title": "sec-filings-multihop-qa: real session",
         }
         lines = [json.dumps(header)] + [json.dumps([t, "o", d], ensure_ascii=False) for t, d in self.events]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")

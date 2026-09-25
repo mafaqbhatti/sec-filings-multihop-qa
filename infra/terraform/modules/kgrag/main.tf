@@ -2,7 +2,7 @@ locals {
   name = "kgrag-${var.env}"
   labels = merge(
     {
-      app        = "hopcite"
+      app        = "sec-filings-multihop-qa"
       env        = var.env
       managed-by = "terraform"
     },
