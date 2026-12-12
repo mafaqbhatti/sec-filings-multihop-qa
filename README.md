@@ -329,7 +329,7 @@ scripts/            corpus fetch, benchmark, recall, ER tuning, mutation check, 
                     smoke.py (end-to-end smoke test), check_migrations.py (additive-migration guard)
 smoke/              compose overlay + seed fixture (3 filings) for the CI smoke stack
 infra/terraform/    Cloud Run module + staging/prod envs (deploy-ready, not applied)
-assets/brand/       generated logo, icons, and social preview (tools/build_brand.py)
+assets/brand/       brand generator and style guide (images generated on demand)
 ```
 
 ## Contributing and security

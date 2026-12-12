@@ -1,16 +1,17 @@
 # sec-filings-multihop-qa brand assets
 
+The checked-in logo, icon, favicon, avatar, and social-preview images were removed during the
+rename. The reproducible generator and style notes remain in this directory.
+
 The mark is a **two-hop path**: three entity nodes joined by hop arcs, climbing to an answer
 node with a citation ring. It reads as *follow the graph, then cite where you landed*.
 
-| File | Use |
-|---|---|
-| `logo.svg` / `logo-dark.svg` | Lockup (mark + wordmark) for light / dark backgrounds. README header. |
-| `icon.svg` / `icon-dark.svg` | Mark alone, transparent background. |
-| `favicon.svg`, `favicon-32.png` | Browser tab / docs favicon (own ink tile, works on light and dark tabs). |
-| `favicon-16.svg`, `favicon-16.png` | Hand-hinted 16 px variant (straight hops, pixel-centred nodes). |
-| `avatar.svg`, `avatar-512.png` | Opaque square avatar (social / org). |
-| `social-preview.png` (from `social-preview.svg`) | Repository social preview (Settings → Social preview), 1280×640, opaque. |
+## Generator outputs
+
+`tools/build_brand.py` produces `logo.svg`, `logo-dark.svg`, `icon.svg`, `icon-dark.svg`,
+`favicon.svg`, `favicon-16.svg`, `avatar.svg`, `social-preview.svg`, and their PNG exports.
+These files are generated on demand and are not committed. Update the wordmark source in the
+script for the current project name before regenerating.
 
 ## Colors
 
