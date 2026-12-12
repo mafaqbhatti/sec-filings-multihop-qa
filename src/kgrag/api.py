@@ -168,7 +168,7 @@ def create_app(services: Any | None = None, limiter: Limiter | None = None) -> F
             state["services"] = await run_in_threadpool(build_services)
         least = await _least_privilege(state["services"], s.readiness_timeout_s)
         if least is False:
-            # Log-based metric + alert in infra/terraform (monitoring.tf); fix in docs/RUNBOOK.md 2e.
+            # Log this for alerting; the fix is to revoke the privileged role.
             log.error("db role not least-privilege", extra={"fields": {"env": s.env}})
         log.info("startup complete", extra={"fields": {"kill_switch": kill_switch_on(), "env": s.env}})
         try:

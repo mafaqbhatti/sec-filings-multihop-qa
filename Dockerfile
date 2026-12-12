@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Multi-stage build: dependencies resolved from uv.lock in a builder, copied into a slim non-root runtime.
-# One image serves the API (Cloud Run service) and the batch entrypoints (Cloud Run Jobs:
-# `python -m kgrag.migrate up`, `python -m kgrag.jobs ingest`). Deploys reference it by digest.
+# One image serves the local API and the batch entrypoints
+# (`python -m kgrag.migrate up`, `python -m kgrag.jobs ingest`).
 FROM python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c AS build
 COPY --from=ghcr.io/astral-sh/uv:0.9.21@sha256:15f68a476b768083505fe1dbfcc998344d0135f0ca1b8465c4760b323904f05a /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never

@@ -28,8 +28,8 @@ Checks (each prints one PASS / FAIL / SKIP line; exit 1 if any FAIL):
   rate_limit           a burst of (cheap, invalid) requests with the key ends in 429 with Retry-After
                        (skip with --skip-rate-limit, e.g. in canary soak loops)
 
-The API key is read from the env var named by --api-key-env (default SMOKE_API_KEY), and a Cloud Run
-ID token (Authorization: Bearer) from --id-token-env (default SMOKE_ID_TOKEN). Neither is printed.
+The API key is read from the env var named by --api-key-env (default SMOKE_API_KEY), and an optional
+bearer token (Authorization: Bearer) from --id-token-env (default SMOKE_ID_TOKEN). Neither is printed.
 Two /ask calls hit the LLM path: a few cents at most on Groq, $0 on local Ollama or the CI fake LLM.
 """
 

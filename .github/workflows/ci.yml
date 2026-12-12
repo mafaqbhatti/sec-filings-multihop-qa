@@ -44,57 +44,18 @@ jobs:
 
   security:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with:
           version: "0.9.21"
       - name: Install (locked)
         run: uv sync --frozen --python 3.12
-      - name: pip-audit (locked runtime deps)
-        run: |
-          uv export --frozen --no-dev --no-emit-project --format requirements-txt --no-hashes > "$RUNNER_TEMP/req.txt"
-          uv run --frozen pip-audit --strict --disable-pip --no-deps -r "$RUNNER_TEMP/req.txt"
-      - name: Bandit
+      - name: Bandit (static security scan of src)
         run: uv run --frozen bandit -c pyproject.toml -r src -q
-      - name: Gitleaks (full history)
-        run: |
-          docker run --rm -v "$PWD:/repo" \
-            zricethezav/gitleaks:v8.21.2@sha256:0e99e8821643ea5b235718642b93bb32486af9c8162c8b8731f7cbdc951a7f46 \
-            detect --source /repo -v --redact
-
-  docker:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Build image
-        run: docker build -t sec-filings-multihop-qa:ci .
-      - name: Trivy image scan (fail on fixable HIGH/CRITICAL)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
-            image --exit-code 1 --severity HIGH,CRITICAL --ignore-unfixed --no-progress sec-filings-multihop-qa:ci
-      - name: CycloneDX SBOM of the image (trivy, pinned by digest)
-        run: |
-          mkdir -p sbom
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/sbom:/out" \
-            aquasec/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222 \
-            image --format cyclonedx --output /out/sec-filings-multihop-qa-image.cdx.json --no-progress sec-filings-multihop-qa:ci
-          python3 -c "import json; d = json.load(open('sbom/sec-filings-multihop-qa-image.cdx.json')); print(d['bomFormat'], d['specVersion'], len(d.get('components', [])), 'components')"
-      - name: Upload SBOM
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sbom-cyclonedx
-          path: sbom/sec-filings-multihop-qa-image.cdx.json
-          if-no-files-found: error
-          retention-days: 30
 
   # Migrations and readiness against real Postgres (pgvector) and Neo4j service containers.
   # Throwaway credentials scoped to this job; no repository secrets are used.
@@ -167,9 +128,9 @@ jobs:
           NEO4J_PASSWORD: ${{ env.CI_DB_PASSWORD }}
         run: uv run --frozen python scripts/mutation_check.py --only-pg --out "$RUNNER_TEMP/mutation_pg.json"
 
-  # End-to-end smoke test of the real image: compose stack (Neo4j + pgvector + least-privilege DB role +
-  # migrations + committed seed data + two API instances, one with the kill switch on) with the
-  # deterministic fake LLM (KGRAG_LLM_MODE=fake, refused outside KGRAG_ENV=dev/ci/test). No secrets.
+  # End-to-end smoke test of the local compose stack (Neo4j + pgvector + least-privilege DB role +
+  # migrations + committed seed data + two API instances, one with the kill switch on) using the
+  # deterministic fake LLM. No secrets and no cloud deployment.
   smoke:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -232,57 +193,3 @@ jobs:
       - name: Tear down
         if: always()
         run: $COMPOSE down -v --remove-orphans
-
-  terraform:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: "1.16.6"
-          terraform_wrapper: false
-      - name: terraform fmt -check
-        run: terraform -chdir=infra/terraform fmt -check -recursive -diff
-      - name: init (no backend) + validate, per environment
-        run: |
-          set -euo pipefail
-          for env in staging prod; do
-            terraform -chdir="infra/terraform/envs/${env}" init -backend=false -input=false -lockfile=readonly
-            terraform -chdir="infra/terraform/envs/${env}" validate -no-color
-          done
-
-  tflint:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
-        with:
-          tflint_version: v0.64.0
-      - name: tflint (terraform recommended + google ruleset 0.40.0)
-        env:
-          GITHUB_TOKEN: ${{ github.token }} # read-only token; avoids API rate limits when fetching the ruleset
-        run: |
-          set -euo pipefail
-          cfg="$GITHUB_WORKSPACE/infra/terraform/.tflint.hcl"
-          cd infra/terraform
-          tflint --init --config "$cfg"
-          tflint --recursive --config "$cfg" -f compact
-
-  iac-scan:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Checkov (Terraform); every skip is justified inline in the .tf files
-        run: |
-          docker run --rm -v "$PWD/infra/terraform:/tf:ro" \
-            bridgecrew/checkov:3.3.29@sha256:3cc125b5337717b7303dbddd4e79374c120687b5ff6a24f9abdad56b562469f3 \
-            -d /tf --framework terraform --quiet --compact

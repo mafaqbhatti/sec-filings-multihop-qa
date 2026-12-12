@@ -29,7 +29,10 @@ Q3 = (
     " and also list AMD as a competitor?"
 )
 STEPS: list[tuple[str, ...]] = [
-    ("note", "sec-filings-multihop-qa: graph + vector RAG over 18 SEC filings. API on 127.0.0.1:8101, local llama3.1:8b."),
+    (
+        "note",
+        "sec-filings-multihop-qa: graph + vector RAG over 18 SEC filings. API on 127.0.0.1:8101, local llama3.1:8b.",
+    ),
     ("note", "router LLM off (GROQ_API_KEY empty): deterministic entity linking, both retrieval paths"),
     ("run", "curl -s 127.0.0.1:8101/readyz", "curl", "-s", "http://127.0.0.1:8101/readyz", "\n"),
     ("note", "a 2-hop question: foundry AND assembly/test partner of Broadcom"),

@@ -161,7 +161,7 @@ class LLMClient:
         try:
             reservation = self.ledger.reserve(worst_case) if paid else None
         except BudgetExceeded:
-            # Log-based metric + alert (infra/terraform monitoring.tf: spend-cap-refusals).
+            # Logged so operators can alert on spend-cap refusals.
             _log.warning("llm spend cap reached", extra={"fields": {"provider": self.provider, "model": model}})
             raise
 

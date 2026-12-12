@@ -40,7 +40,7 @@ services:
       retries: 12
     restart: unless-stopped
 
-  # The API's least-privilege runtime role, like Terraform's google_sql_user.app on Cloud SQL.
+  # The API's least-privilege runtime DB role.
   # Idempotent: creates kgrag_app (LOGIN) or resets its password from PG_APP_PASSWORD. The migration
   # step below then grants it only what R__grants.sql lists.
   db-roles:
@@ -56,8 +56,8 @@ services:
       postgres:
         condition: service_healthy
 
-  # Versioned schema migrations (Postgres + Neo4j), the same step Cloud Run runs as a Job before
-  # each deploy. Idempotent: `docker compose -p p1-kgrag --profile api run --rm migrate`.
+  # Versioned schema migrations (Postgres + Neo4j) for the local stack.
+  # Idempotent: `docker compose -p p1-kgrag --profile api run --rm migrate`.
   # Runs as the owner (kgrag); `migrate up` also reports whether kgrag_app is least-privilege.
   migrate:
     profiles: ["api"]
@@ -78,7 +78,7 @@ services:
       db-roles:
         condition: service_completed_successfully
 
-  # The API in a container, configured like Cloud Run: least-privilege DB user (kgrag_app), rate-limit
+  # The API in a container with the production controls: least-privilege DB user (kgrag_app), rate-limit
   # buckets and the LLM spend ledger in Postgres (shared by every instance), routing log in Postgres.
   # KGRAG_API_KEY (>= 16 chars) must be set in .env: the container binds 0.0.0.0 and refuses to
   # start without a key. Answers use local Ollama on the host (host.docker.internal) unless

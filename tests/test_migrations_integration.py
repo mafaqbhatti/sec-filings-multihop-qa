@@ -147,7 +147,7 @@ def test_role_check_reports_cloudsqlsuperuser_membership(pg: Any) -> None:
         pg.execute("GRANT cloudsqlsuperuser TO kgrag_itest_app")
         rep = check_app_role(role="kgrag_itest_app")
         assert rep["cloudsqlsuperuser"] is True and rep["least_privilege"] is False
-        pg.execute("REVOKE cloudsqlsuperuser FROM kgrag_itest_app")  # the RUNBOOK 2e fix
+        pg.execute("REVOKE cloudsqlsuperuser FROM kgrag_itest_app")  # revoke the privileged role
         assert check_app_role(role="kgrag_itest_app")["least_privilege"] is True
         assert check_app_role(role="kgrag_no_such_role") == {
             "role": "kgrag_no_such_role",

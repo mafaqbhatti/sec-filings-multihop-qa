@@ -10,7 +10,7 @@ A knowledge graph (Neo4j) and a vector index (pgvector) are joined on a single `
   <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-blue">
 </p>
 
-> **Status: working local MVP on Docker Compose.** The benchmark is small (64 questions across 18 filings) and was run once; read the deltas as directional. The cloud deployment is deploy-ready but has **not been applied** — no cloud project was connected. Start with [How to read these numbers](#how-to-read-these-numbers) and [Residual risk](#residual-risk).
+> **Status: working local MVP on Docker Compose.** The benchmark is small (64 questions across 18 filings) and was run once; read the deltas as directional. Start with [How to read these numbers](#how-to-read-these-numbers) and [Residual risk](#residual-risk).
 
 ## The problem
 
@@ -123,13 +123,13 @@ uv run python scripts/make_report.py            # regenerate README tables
 | `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_DB`, `POSTGRES_PASSWORD`, `PG_SSLMODE`, `PG_POOL_MAX` | `127.0.0.1`, `15432`, `kgrag`, `kgrag`, —, `prefer`, `4` | pgvector store |
 | `KGRAG_HOST`, `KGRAG_PORT` (or `PORT`) | `127.0.0.1`, `8101` | API bind; a non-loopback host requires `KGRAG_API_KEY` |
 | `KGRAG_API_KEY` | empty | Comma-separated keys (≥ 16 chars off loopback) for rotation |
-| `KGRAG_ANSWER_PROVIDER`, `KGRAG_ANSWER_MODEL` | `ollama`, `llama3.1:8b` | Answer model (`groq` on Cloud Run) |
+| `KGRAG_ANSWER_PROVIDER`, `KGRAG_ANSWER_MODEL` | `ollama`, `llama3.1:8b` | Answer model (`groq` when a Groq key is set) |
 | `GROQ_API_KEY` | from `PORTFOLIO_ENV_FILE` | Router LLM; empty enables the deterministic fallback |
 | `KGRAG_KILL_SWITCH` | `0` | `1` returns 503 and blocks every LLM call |
 | `KGRAG_RATE_LIMIT_PER_MIN`, `KGRAG_RATE_LIMIT_BURST` | `30`, `10` | Token bucket per key or client; `0` disables |
 | `KGRAG_ENV` | `dev` | `dev`, `ci`, `test`, `staging`, `prod`; staging/prod refuse per-instance limits and the fake LLM |
 | `KGRAG_RATE_LIMIT_BACKEND`, `KGRAG_SPEND_BACKEND` | `memory`, `file` | `postgres` shares buckets (`rate_limit_buckets`) and the spend ledger (`llm_spend_ledger`) across instances; required in staging/prod |
-| `KGRAG_LLM_MODE` | empty | `fake`: deterministic extractive stand-in for the answer model (CI smoke only; refused outside dev/ci/test and on Cloud Run) |
+| `KGRAG_LLM_MODE` | empty | `fake`: deterministic extractive stand-in for the answer model (CI smoke only; refused outside dev/ci/test) |
 | `PG_APP_PASSWORD` | — | Password for `kgrag_app`, the compose API's least-privilege DB user |
 | `KGRAG_LLM_CACHE` | `1` | On-disk LLM response cache keyed by content hash |
 | `KGRAG_ROUTING_LOG` | `file` | `file`, `postgres`, `stdout`, or `off` |
@@ -143,7 +143,7 @@ uv run python scripts/make_report.py            # regenerate README tables
 ## Tests
 
 ```bash
-uv run pytest                                   # unit/contract tests: no services or secrets required (200 pass, 17 integration tests skip)
+uv run pytest                                   # unit/contract tests: no services or secrets required (198 pass, 17 integration tests skip)
 KGRAG_INTEGRATION=1 uv run pytest tests/test_integration.py tests/test_migrations_integration.py tests/test_shared_limits_integration.py
                                                  # MERGE idempotency, read-only sessions, migrations/drift/grants, DB roles, two-instance limits
 uv run python scripts/mutation_check.py           # security mutation check (34/34 killed)
@@ -207,7 +207,7 @@ Controls in code, each with a test that fails when the control is removed (34/34
 | Fail-closed startup: a non-loopback host without a ≥ 16-char API key refuses to start; comma-separated keys allow zero-downtime rotation | `api.assert_safe_binding` | `test_non_loopback_bind_without_key_refused`, `test_main_refuses_before_binding`, `test_multiple_api_keys_for_rotation` |
 | Rate limit: per-key or per-client token bucket, 429 + `Retry-After` | `ratelimit.py`, `api.py` | `test_rate_limit_returns_429_with_retry_after`, `test_rate_limit_buckets_are_per_api_key` |
 | Shared limits: one Postgres token bucket per key (single atomic upsert) and one spend ledger (cap check + reservation in one transaction under an advisory lock) for all instances; fails closed when Postgres is unreachable | `ratelimit.PostgresRateLimiter`, `spend.PostgresSpendLedger` | `test_two_instances_share_one_bucket`, `test_two_apps_share_the_limit`, `test_concurrent_reservations_on_two_instances_respect_the_cap`, `test_spend_survives_instance_replacement_and_settles` (integration), `test_unreachable_shared_limiter_fails_closed` |
-| Deployed-env guard: staging/prod (or any Cloud Run instance) refuse per-instance limits; the fake LLM is refused outside dev/ci/test and on Cloud Run | `config.assert_runtime_config`, `config.assert_fake_llm_allowed` | `test_deployed_envs_require_shared_limits`, `test_fake_llm_refused_outside_dev_ci_test`, `test_fake_llm_refused_on_cloud_run_even_if_env_says_ci` |
+| Deployed-env guard: staging/prod refuse per-instance limits; the fake LLM is refused outside dev/ci/test | `config.assert_runtime_config`, `config.assert_fake_llm_allowed` | `test_deployed_envs_require_shared_limits`, `test_fake_llm_refused_outside_dev_ci_test`, `test_fake_llm_refused_on_cloud_run_even_if_env_says_ci` |
 | Request hygiene: security headers on every response, 413 over 16 KB (including chunked), generic JSON 500s, no server banner, API docs off in staging/prod | `api.py` | `test_security_headers_on_success_and_error_responses`, `test_chunked_oversize_body_rejected`, `test_unhandled_errors_are_generic_500s` |
 | Runtime DB role: `migrate roles` / `migrate status` exit 3 and `/readyz` reports `db_least_privilege=false` when `kgrag_app` retains `cloudsqlsuperuser` or any superuser-like right | `migrate.py`, `vector_store.role_report` | `test_role_check_reports_cloudsqlsuperuser_membership` (integration), `test_status_gate_fails_on_privileged_role_but_up_only_reports` |
 | Additive migrations: CI fails on DROP / RENAME / ALTER … TYPE / TRUNCATE without a reasoned marker, and on edits to merged migrations | `scripts/check_migrations.py` | `tests/test_check_migrations.py` |
@@ -226,7 +226,7 @@ Also: no secrets in the repo (`.env.example` lists names only; gitleaks scans th
 - **Prompt injection can still steer wording.** Fencing and instructions are defence in depth, not a security boundary. Citation validation stops invented sources, but it does not stop a misleading claim that cites a real (poisoned or unrelated) chunk.
 - **Data poisoning is unmitigated.** A planted document is extracted into the graph like any other. There is no source allowlist or provenance trust score.
 - **Local ledger race.** With the file ledger, the spend check and the ledger write are separate lock holds, so two processes can both pass the check before either records. The Postgres ledger used in staging/prod performs the check and reservation in one transaction under an advisory lock and does not have this race.
-- **Shared limits depend on Cloud SQL.** While it is down, `/ask` fails closed with 503 by design. Reservations for calls that timed out stay at their worst-case estimate until an operator releases them (RUNBOOK section 9), so the cap can trip early, never late. The cap counts only this project's table, not other projects' spend on the same Groq account; Groq's own limits are the backstop.
+- **Shared limits depend on the shared Postgres instance.** While it is down, `/ask` fails closed with 503 by design. Reservations for calls that timed out stay at their worst-case estimate until an operator releases them (RUNBOOK section 9), so the cap can trip early, never late. The cap counts only this project's table, not other projects' spend on the same Groq account; Groq's own limits are the backstop.
 - **Loopback trust.** Without `KGRAG_API_KEY` the API trusts loopback, so anything on the host can call it. Ollama on `:11434` is unauthenticated as installed.
 
 <details><summary><b>OWASP Top 10 for LLM Applications (2025) mapping</b></summary>
@@ -235,14 +235,14 @@ Also: no secrets in the repo (`.env.example` lists names only; gitleaks scans th
 |---|---|
 | LLM01 Prompt injection | Partially mitigated: fenced, untrusted-labeled context; enum-only router; template-only Cypher. Residual risk above. |
 | LLM02 Sensitive information disclosure | Public filings only; PII redacted from logs; secrets kept out of repo, images, and CI. |
-| LLM03 Supply chain | `uv.lock`, pip-audit, Trivy image scan, CycloneDX SBOM (CI artifact), keyless cosign signature verified before deploy, Dependabot, digest-pinned images, SHA-pinned actions. |
+| LLM03 Supply chain | `uv.lock`, Dependabot for Python and Actions, SHA-pinned actions, and a digest-pinned base image. |
 | LLM04 Data and model poisoning | Evidence-in-chunk check at extraction. No defence against a fluent planted document. |
 | LLM05 Improper output handling | Model output validated by Pydantic; never executed as code, SQL, or Cypher; links stripped. |
 | LLM06 Excessive agency | No tools; no writes at query time (READ session). |
 | LLM07 System prompt leakage | Prompts hold no secrets; the leakage probe is an out-of-scope benchmark item (refused). |
 | LLM08 Vector and embedding weaknesses | Single-tenant index. Retrieved chunks are treated as untrusted. |
 | LLM09 Misinformation | Citation per claim, validated against retrieved ids; refusal on empty context. |
-| LLM10 Unbounded consumption | Input and body limits, per-key rate limit, hard dollar cap (shared across instances in staging/prod), router latency budget, kill switch, bounded retries/timeouts, Cloud Run max instances. |
+| LLM10 Unbounded consumption | Input and body limits, per-key rate limit, hard dollar cap (shared across instances in staging/prod), router latency budget, kill switch, and bounded retries/timeouts. |
 </details>
 
 ## What did not work
@@ -259,56 +259,6 @@ Actual spend from the shared ledger (project `p1-kgrag`): **$0.0890 total** — 
 
 Resume line: *Built a hybrid knowledge-graph and vector RAG system over 18 SEC filings (925 chunks, 494 resolved entities); raised multi-hop question accuracy from 38% to 63% against a vector baseline at 15.4 s p95 (local 8B answer model), for $0.09 of total LLM spend.*
 
-## Deployment
-
-**Status: deploy-ready; not applied.** Terraform validates, lints, and scans clean in CI, and the deploy workflow is wired end to end, but nothing has been provisioned or deployed. Target: Google Cloud Run, provisioned by Terraform. The deploy workflow stays skipped until the repository variable `GCP_PROJECT_ID` is set.
-
-- [docs/RUNBOOK.md](docs/RUNBOOK.md): bootstrap, first deploy, verification, rollback, secret rotation, kill switch, and common incidents (exact `gcloud` / `terraform` commands).
-- [docs/SLO.md](docs/SLO.md): SLIs/SLOs (availability, latency, quality) and a monthly cost estimate (~$325 prod / ~$118 staging at 100k queries/month, from cited list prices).
-
-```mermaid
-flowchart LR
-  GH["GitHub Actions<br/>deploy.yml (WIF, no keys)"] -->|push digest| AR[("Artifact Registry")]
-  GH -->|execute| MJ["Cloud Run Job<br/>kgrag-ENV-migrate"]
-  GH -->|deploy + canary| API["Cloud Run service<br/>kgrag-ENV-api"]
-  IJ["Cloud Run Job<br/>kgrag-ENV-ingest"]
-  AR --> API & MJ & IJ
-  API & MJ & IJ -->|Direct VPC egress, TLS| SQL[("Cloud SQL Postgres 17<br/>pgvector, private IP")]
-  API & MJ & IJ -->|neo4j+s://| AURA[("Neo4j AuraDB<br/>external")]
-  API -->|HTTPS| GROQ["Groq LLMs"]
-  SM[("Secret Manager")] -.->|env at start| API & MJ & IJ
-```
-
-| Piece | Deploy-ready (in repo, checked in CI or locally) | Assumed / not verified |
-|---|---|---|
-| Terraform ([`infra/terraform`](infra/terraform)) | Module plus `envs/staging` and `envs/prod`; google provider 8.7.0 pinned in the committed `.terraform.lock.hcl`; GCS backend via `-backend-config`. Cloud Run v2 service (min/max instances, CPU/memory, concurrency, startup probe on `/readyz`, liveness on `/healthz`, ingress), migrate + ingest jobs, one service account per workload with per-secret access, Secret Manager containers (no values), Artifact Registry (immutable tags), VPC + Direct VPC egress, Private Service Access, Cloud SQL PG17 (private IP, TLS only, PITR). DB passwords are generated as ephemeral values through write-only arguments, so they never enter state. `fmt`, `validate`, `tflint` (google ruleset), and Checkov pass. | Never planned against a real project (`validate` checks schema, not API-side rules such as tier/edition combinations, quotas, or org policies). |
-| Neo4j | AuraDB as an external dependency; URI/user/password in Secret Manager; driver liveness checks for idle connections; constraints applied by an idempotent migration. | AuraDB instance created by hand; no private networking to Aura (TLS over the internet). |
-| Embedding model | Baked into the image at build time from a pinned Hugging Face revision with a sha256 check; the build proves it loads offline; runtime sets `HF_HUB_OFFLINE=1`. Verified locally with `docker run --network none`. | — |
-| Migrations | `python -m kgrag.migrate up` (numbered SQL + `schema_migrations`, advisory lock, checksum drift detection; Neo4j constraints recorded on `:SchemaMigration`), run by CD as a Cloud Run Job before each deploy. CI applies them twice to real Postgres + Neo4j containers, and `scripts/check_migrations.py` fails the build on destructive DDL or edited merged migrations. `migrate roles` reports a runtime role that retained `cloudsqlsuperuser`. | Whether `kgrag_owner` may revoke `cloudsqlsuperuser` on a real Cloud SQL instance (RUNBOOK 2e has the manual fix). |
-| Monitoring ([`monitoring.tf`](infra/terraform/modules/kgrag/monitoring.tf)) | `/healthz` uptime check, 5xx ratio, p95 latency, instance saturation, availability SLO with multi-window burn-rate alerts, Cloud SQL alerts, log-based alerts (DB role, spend cap, limiter down, router errors), email channel from a variable. Validated against google 8.7.0. | Never applied; thresholds untested against real traffic. |
-| Supply chain | Dependabot (actions, docker, compose, uv, terraform), CycloneDX SBOM from Trivy as a CI artifact, keyless cosign signing in `deploy.yml`, and `cosign verify` (identity: this repo's deploy workflow on `main`) before staging and prod. | Signing/verification never executed (skipped without GCP). |
-| App controls | `/healthz` vs `/readyz`, fail-closed API-key requirement off loopback, key rotation, per-key rate limit, kill switch, JSON logs with PII redaction, graceful shutdown, env-only config in containers, routing log to Postgres. | Cloud Run behaviour (probes, SIGTERM timing) only exercised locally in Docker. |
-| CD ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)) | Build once, push, sign, verify, deploy by digest; staging migrate + deploy + `scripts/smoke.py`; prod behind the `production` environment; 0%-traffic candidate, smoke, canary %, smoke during soak, promote, smoke; automatic rollback to the previous revision. | Never executed against GCP. |
-| Answer model | Cloud uses Groq `gpt-oss-20b` (Cloud Run has no Ollama). | **The published accuracy and latency numbers came from local `llama3.1:8b` and do not transfer**; re-run the benchmark with the cloud model before quoting cloud numbers. |
-
-One-time bootstrap (full commands in RUNBOOK section 1): create a GCS state bucket, a Workload Identity pool + OIDC provider restricted to `mafaqbhatti/sec-filings-multihop-qa` on `main`, and a `kgrag-deployer` service account; set repository variables `GCP_PROJECT_ID`, `GCP_REGION`, `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA` (variables, not secrets) and a `production` environment with a required reviewer; then `terraform apply` staging and prod.
-
-## Production readiness
-
-Honest checklist. "Done" means present in this repo and exercised by CI or a local run. "Not applied" means written and validated but never run against a cloud project (there is none). "Human" needs a person.
-
-| Item | Status |
-|---|---|
-| End-to-end smoke test (`scripts/smoke.py`, 16 checks) | **Done.** Local dev stack: 16/16 PASS in 35.4 s ([`results/smoke_local.json`](results/smoke_local.json)) — compose Neo4j + pgvector, host API as `kgrag_app` with the shared Postgres limiter and ledger, a second instance with the kill switch on, real `llama3.1:8b` answers from Ollama (LLM cache off), no Groq key (deterministic router fallback). That run asked "Which companies does Supermicro name as competitors?", the script's default question at the time. CI: the `smoke` job runs it on every PR against the compose stack with the fake LLM, then stops Postgres to prove `/readyz` really checks it. |
-| Shared rate limit + spend cap across instances (Postgres) | **Done** (two-instance integration tests in CI). Cloud SQL behaviour itself: not applied. |
-| Least-privilege runtime DB role check | **Done** (`migrate roles`, `/readyz`, alert, smoke `--require-least-privilege`). Revoking `cloudsqlsuperuser` on Cloud SQL: **human** (RUNBOOK 2e). |
-| Additive-only migrations | **Done** (CI guard + tests). |
-| Fake LLM for CI, impossible in staging/prod | **Done** (tests + mutants). |
-| Monitoring and alerting as code | **Not applied** (validated; tflint and Checkov clean in CI). Alert email: **human** (`TF_VAR_alert_email`). |
-| SBOM, Dependabot, image signing | SBOM and Dependabot **done**; signing/verification **not applied** (runs only with GCP). |
-| CD with smoke tests and rollback | **Not applied** (skipped until `GCP_PROJECT_ID` is set). |
-| Branch protection, release | Required CI checks on `main`, no force pushes; release `v0.1.0`. |
-| Load test, real-traffic SLO validation, pen test, DR drill | **Not done.** |
 
 ## Project layout
 
@@ -328,7 +278,6 @@ results/            every number in this README
 scripts/            corpus fetch, benchmark, recall, ER tuning, mutation check, report,
                     smoke.py (end-to-end smoke test), check_migrations.py (additive-migration guard)
 smoke/              compose overlay + seed fixture (3 filings) for the CI smoke stack
-infra/terraform/    Cloud Run module + staging/prod envs (deploy-ready, not applied)
 assets/brand/       brand generator and style guide (images generated on demand)
 ```
 

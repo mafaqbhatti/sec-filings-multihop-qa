@@ -327,7 +327,7 @@ class Router:
                     errors.append(f"{model.split('/')[-1]}:{type(exc).__name__}")
             if out is None:
                 reason = "router_error:" + ",".join(errors)
-                # Log-based metric + alert (infra/terraform monitoring.tf: router-errors).
+                # Logged so operators can alert on router errors.
                 _log.warning("router fallback", extra={"fields": {"reason": reason}})
             elif errors:
                 reason = "router_model_fallback:" + ",".join(errors)

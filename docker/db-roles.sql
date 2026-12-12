@@ -1,4 +1,4 @@
--- Local/CI equivalent of Terraform's google_sql_user.app: the API's runtime login role.
+-- Local/CI definition of the API's least-privilege runtime login role.
 -- Idempotent. The password comes from the environment (psql \getenv), never from this file.
 -- Privileges are granted by the migrations' R__grants.sql, not here.
 \getenv app_pw PG_APP_PASSWORD

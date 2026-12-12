@@ -222,7 +222,7 @@ def _roles(log: Any) -> int:
         log.error("role check failed", extra={"fields": {"error": type(exc).__name__}})
         return 2
     if rep.get("least_privilege") is False:
-        # Log-based metric kgrag-<env>-db-role-privileged alerts on this message (infra/terraform).
+        # Operators should alert on this message when a runtime role is over-privileged.
         log.error("db role not least-privilege", extra={"fields": rep})
         return ROLES_EXIT
     log.info("db role check", extra={"fields": rep})

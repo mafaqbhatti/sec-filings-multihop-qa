@@ -18,7 +18,7 @@ BEGIN
         -- Cloud SQL makes every API-created user a member of cloudsqlsuperuser. Drop that membership
         -- so the grants above are the runtime role's only privileges. If the migrating user lacks the
         -- right to revoke it, warn instead of failing; `python -m kgrag.migrate roles` reports it (exit 3),
-        -- /readyz shows db_least_privilege=false, and docs/RUNBOOK.md has the manual fix.
+        -- /readyz shows db_least_privilege=false; revoke the privilege to fix it.
         IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'cloudsqlsuperuser')
            AND pg_has_role('kgrag_app', 'cloudsqlsuperuser', 'MEMBER') THEN
             BEGIN
